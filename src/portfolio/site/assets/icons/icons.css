@@ -1,0 +1,13 @@
+/* Phosphor Icons 2.1.1 regular (MIT, 같은 폴더의 LICENSE). 그림을 틀로 써서 글자색으로 칠한다 */
+.ph { display: inline-block; width: 1em; height: 1em; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.ph-arrow-down { -webkit-mask-image: url(arrow-down.svg); mask-image: url(arrow-down.svg); }
+.ph-arrow-up-right { -webkit-mask-image: url(arrow-up-right.svg); mask-image: url(arrow-up-right.svg); }
+.ph-arrows-out-simple { -webkit-mask-image: url(arrows-out-simple.svg); mask-image: url(arrows-out-simple.svg); }
+.ph-article { -webkit-mask-image: url(article.svg); mask-image: url(article.svg); }
+.ph-envelope-simple { -webkit-mask-image: url(envelope-simple.svg); mask-image: url(envelope-simple.svg); }
+.ph-github-logo { -webkit-mask-image: url(github-logo.svg); mask-image: url(github-logo.svg); }
+.ph-lightning { -webkit-mask-image: url(lightning.svg); mask-image: url(lightning.svg); }
+.ph-magnifying-glass { -webkit-mask-image: url(magnifying-glass.svg); mask-image: url(magnifying-glass.svg); }
+.ph-notebook { -webkit-mask-image: url(notebook.svg); mask-image: url(notebook.svg); }
+.ph-wrench { -webkit-mask-image: url(wrench.svg); mask-image: url(wrench.svg); }
+.ph-x { -webkit-mask-image: url(x.svg); mask-image: url(x.svg); }
