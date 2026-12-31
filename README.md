@@ -1,7 +1,7 @@
 # portfolio
 
 [homelab](https://github.com/June21621/homelab) k3s 클러스터에 GitOps로 배포되는 FastAPI 앱.
-지금은 배포 파이프라인 확인용 최소 페이지이고, 내용은 나중에 채운다.
+포트폴리오 화면(`src/portfolio/site/`)을 https://june21621.dev 로 제공한다.
 
 ## 배포 흐름
 
@@ -20,8 +20,9 @@ main에 병합하면 사람 손 없이 homelab 클러스터까지 간다(병합 
 
 | 경로 | 설명 |
 |---|---|
-| `GET /` | 버전(git SHA)·빌드 시각·파드 이름 |
-| `GET /version` | 같은 정보를 JSON으로 (`version`, `build_time`, `pod`) |
+| `GET /` | 포트폴리오 화면 (아래쪽에 배포 버전) |
+| `GET /assets/*` | 화면이 쓰는 그림·CSS·JS. 인터넷에는 `/`와 여기만 열려 있다(homelab의 Ingress) |
+| `GET /version` | 버전(git SHA)·빌드 시각·파드 이름을 JSON으로 (`version`, `build_time`, `pod`) |
 | `GET /healthz`, `GET /readyz` | liveness·readiness 프로브 |
 | `GET /metrics` | Prometheus 지표 (`http_requests_total`, `http_request_duration_seconds`) |
 | `POST /chaos/memory?mb=N` | 메모리 N MiB를 잡고 놓지 않음 (OOM 실험) |

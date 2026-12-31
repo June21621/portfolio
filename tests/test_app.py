@@ -1,10 +1,11 @@
 import os
+import re
 
 import pytest
 from fastapi.testclient import TestClient
 
 from portfolio import app as app_module
-from portfolio.app import create_app
+from portfolio.app import SITE, create_app
 from portfolio.settings import Settings
 
 
@@ -13,15 +14,87 @@ def make_client(**overrides) -> TestClient:
     return TestClient(create_app(Settings(**(fields | overrides))))
 
 
-def test_index_shows_version_and_pod():
-    res = make_client(version="abc123", pod_name="p-1").get("/")
+def test_index_is_portfolio_page_with_short_version():
+    res = make_client(version="abc1234def5678", pod_name="p-1").get("/")
     assert res.status_code == 200
-    assert "abc123" in res.text
-    assert "p-1" in res.text
+    assert res.headers["content-type"].startswith("text/html")
+    assert "<h1" in res.text
+    assert "배포 abc1234<" in res.text
+    # 인터넷에 공개되는 화면이라 클러스터 안 이름은 보여 주지 않는다
+    assert "p-1" not in res.text
+
+
+def local_references() -> set[str]:
+    """화면이 우리 서버에서 받는 파일들 (바깥 링크, 페이지 안 이동, 메일 제외)"""
+    html = make_client(version="abc1234def5678").get("/").text
+    refs = re.findall(r'(?:src|href|srcset)="([^"]+)"', html)
+    return {r for r in refs if not r.startswith(("http", "#", "mailto:"))}
+
+
+def test_page_files_are_all_under_assets_and_exist():
+    # homelab의 Ingress는 / 와 /assets 만 연다. 다른 곳에 두면 밖에서 404가 된다
+    refs = local_references()
+    assert len(refs) > 10
+    client = make_client()
+    for ref in refs:
+        assert ref.startswith("assets/"), ref
+        assert client.get(f"/{ref}").status_code == 200, ref
+
+
+def test_page_loads_nothing_from_other_sites():
+    """아이콘·글꼴까지 직접 둔다. 남의 서버가 해킹되거나 멈춰도 화면에 영향이 없다 (누르는 링크 <a>는 예외)"""
+    html = make_client().get("/").text
+    tags = re.findall(r"<(?!a\s)[a-z]+\s[^>]*>", html)
+    assert [t for t in tags if re.search(r'(?:src|href|srcset)="(?:https?:)?//', t)] == []
+    for file in (SITE / "assets").rglob("*"):
+        if file.suffix in {".css", ".js"}:
+            code = re.sub(r"/\*.*?\*/", "", file.read_text(encoding="utf-8"), flags=re.S)
+            assert not re.search(r"(?:https?:)?//[a-z0-9-]+\.[a-z]", code), file
+
+
+def test_files_named_in_css_exist():
+    client = make_client()
+    checked = 0
+    for css in (SITE / "assets").rglob("*.css"):
+        for ref in re.findall(r"url\(([^)]+)\)", css.read_text(encoding="utf-8")):
+            target = (css.parent / ref.strip("'\"")).relative_to(SITE).as_posix()
+            assert client.get(f"/{target}").status_code == 200, target
+            checked += 1
+    assert checked > 100  # 글꼴 조각 92개 + 아이콘
+
+
+def test_every_icon_has_a_drawing():
+    css = (SITE / "assets/icons/icons.css").read_text(encoding="utf-8")
+    code = (SITE / "index.html").read_text(encoding="utf-8")
+    for icon in set(re.findall(r'class="ph (ph-[a-z-]+)', code)):
+        assert f".{icon} " in css, icon
+
+
+def test_css_and_js_urls_change_with_version():
+    # Cloudflare와 브라우저가 옛 파일을 기억하므로, 배포마다 주소가 바뀌어야 새 화면이 바로 보인다
+    refs = local_references()
+    assert {"assets/styles.css?v=abc1234", "assets/main.js?v=abc1234"} <= refs
+
+
+@pytest.mark.parametrize(
+    "path", ["/assets", "/assets/", "/assets/images/", "/assets/nope.png", "/assets/%2e%2e/index.html", "/assets/..%2f..%2fapp.py"]
+)
+def test_assets_serves_only_files_inside(path):
+    assert make_client().get(path).status_code == 404
+
+
+def test_assets_share_one_metrics_label():
+    client = make_client()
+    client.get("/assets/styles.css")
+    client.get("/assets/nope.png")
+    body = client.get("/metrics").text
+    assert 'path="/assets",status="200"' in body
+    assert "styles.css" not in body
+    assert "nope.png" not in body
 
 
 def test_version_returns_build_info_as_json():
-    # 정적 페이지(site/)가 fetch해서 화면에 보여 줄 배포 정보
+    # 클러스터 안에서만 보는 배포 정보 (밖에는 열지 않는다)
     client = make_client(version="abc123", build_time="2026-11-12T00:00:00Z", pod_name="p-1")
     res = client.get("/version")
     assert res.status_code == 200

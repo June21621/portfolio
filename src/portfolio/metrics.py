@@ -13,10 +13,13 @@ LATENCY = Histogram(
 )
 
 METRICS_PATH = "/metrics"
+ASSETS_PATH = "/assets"
 
 
 def route_template(request: Request) -> str:
     """경로 라벨은 실제 URL이 아니라 라우트 템플릿. 없는 경로는 하나로 묶어 라벨 수 폭증을 막는다"""
+    if request.url.path.startswith(ASSETS_PATH + "/"):
+        return ASSETS_PATH  # 파일마다 라벨을 만들지 않는다
     route = request.scope.get("route")
     return getattr(route, "path", "<unmatched>")
 

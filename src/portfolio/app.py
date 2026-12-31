@@ -1,25 +1,25 @@
 import os
 from html import escape
+from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, Query
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 from portfolio import metrics
 from portfolio.settings import Settings
 
-PAGE = """<!doctype html>
-<html lang="ko">
-<head><meta charset="utf-8"><title>portfolio</title></head>
-<body>
-<h1>portfolio</h1>
-<dl>
-<dt>version</dt><dd>{version}</dd>
-<dt>build time</dt><dd>{build_time}</dd>
-<dt>pod</dt><dd>{pod_name}</dd>
-</dl>
-</body>
-</html>
-"""
+# 디자인 파일. index.html은 / 로, 나머지(그림·CSS·JS)는 /assets 로 나간다
+SITE = Path(__file__).parent / "site"
+SHORT_SHA = 7
+
+
+def render_index(version: str) -> str:
+    """화면 아래에 배포 버전을 넣고, CSS·JS 주소를 배포마다 바꾼다(브라우저·Cloudflare가 기억한 옛 파일을 쓰지 않게)"""
+    short = escape(version[:SHORT_SHA])
+    page = (SITE / "index.html").read_text(encoding="utf-8")
+    page = page.replace("?v=dev", f"?v={short}")
+    return page.replace("data-deploy hidden></p>", f"data-deploy>배포 {short}</p>")
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -27,11 +27,8 @@ def create_app(settings: Settings) -> FastAPI:
     app.middleware("http")(metrics.record)
     app.add_api_route(metrics.METRICS_PATH, metrics.metrics_endpoint, methods=["GET"])
 
-    page = PAGE.format(
-        version=escape(settings.version),
-        build_time=escape(settings.build_time),
-        pod_name=escape(settings.pod_name),
-    )
+    page = render_index(settings.version)
+    app.mount(metrics.ASSETS_PATH, StaticFiles(directory=SITE / "assets"))
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> str:
