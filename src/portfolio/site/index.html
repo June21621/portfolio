@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="assets/icons/icons.css?v=dev">
   <link rel="stylesheet" href="assets/styles.css?v=dev">
   <script src="assets/main.js?v=dev" defer></script>
-<style>#architecture{padding-block:58px 50px;border-top:1px solid var(--border);word-break:keep-all}#architecture h2{margin-bottom:14px}.arch-head p{color:var(--text-muted);line-height:1.8}#architecture img{width:100%;display:block;border:1px solid var(--border);border-radius:16px;margin:28px 0 18px}.sources{display:flex;gap:18px;align-items:center;font-size:15px;color:var(--text-muted)}.sources a{color:var(--accent);font-weight:700}.sources a:hover{text-decoration:underline}@media(max-width:760px){.sources{font-size:14px;gap:12px}#architecture{padding-block:36px}}</style><style>@media(max-width:540px){.hero-actions .btn-primary{width:100%}.hero-actions .btn-ghost{flex:1;min-width:0;padding-inline:8px}}</style></head>
+<style>#architecture{padding-block:58px 50px;border-top:1px solid var(--border);word-break:keep-all}#architecture h2{margin-bottom:14px}.arch-head p{color:var(--text-muted);line-height:1.8}#architecture img{width:100%;display:block;border:1px solid var(--border);border-radius:16px;margin:28px 0 18px}.sources{display:flex;gap:18px;align-items:center;font-size:15px;color:var(--text-muted)}.sources a{color:var(--accent);font-weight:700}.sources a:hover{text-decoration:underline}@media(max-width:760px){.sources{font-size:14px;gap:12px}#architecture{padding-block:36px}}</style></head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 
@@ -48,10 +48,10 @@
     <nav class="container nav" aria-label="주요 메뉴">
       <a class="nav-brand" href="#top">김준태</a>
       <ul class="nav-links">
-        <li><a href="#about">소개</a></li>
+        <li><a href="#top">소개</a></li>
         <li><a href="#projects">프로젝트</a></li>
-        <li><a href="#skills">기술</a></li>
         <li><a href="#history">이력</a></li>
+        <li><a href="#skills">기술</a></li>
         <li><a class="nav-cta" href="mailto:kymoon4@naver.com" data-contact aria-haspopup="dialog" aria-controls="contact-dialog">연락하기</a></li>
       </ul>
       <div class="theme-picker" role="radiogroup" aria-label="화면 테마">
@@ -68,36 +68,37 @@
   </header>
 
   <main id="main">
-    <!-- Hero -->
+    <!-- Hero: 이름, 캐치프레이즈, 일하는 방식 -->
     <section class="hero container" id="top">
       <div class="hero-copy">
-        <p class="eyebrow">김준태 · 신입 클라우드 엔지니어</p>
-        <h1 class="hero-title">클라우드로 안정적이게,<br>자동화로 더 편하게</h1>
-        <p class="hero-sub">OpenStack 프라이빗 클라우드와 Kubernetes 위에서 IaC, CI/CD, 알림 기반 오토스케일링을 직접 구축했습니다.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#projects">프로젝트 보기 <i class="ph ph-arrow-down" aria-hidden="true"></i></a>
-          <a class="btn btn-ghost" href="https://github.com/June21621" rel="noopener"><i class="ph ph-github-logo" aria-hidden="true"></i> GitHub</a>
-          <a class="btn btn-ghost" href="https://velog.io/@june21dev/posts" rel="noopener"><i class="ph ph-article" aria-hidden="true"></i> Velog</a>
+        <div>
+          <p class="who"><strong>김준태</strong><span>신입 클라우드 엔지니어</span></p>
+          <h1 class="hero-title">클라우드로 안정적이게,<br>자동화로 더 편하게</h1>
+        </div>
+        <div>
+          <p class="hero-sub">OpenStack 프라이빗 클라우드와 Kubernetes 위에서 IaC, CI/CD, 알림 기반 오토스케일링을 직접 구축했습니다.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">프로젝트 보기 <i class="ph ph-arrow-down" aria-hidden="true"></i></a>
+            <a class="btn btn-ghost" href="https://github.com/June21621" rel="noopener"><i class="ph ph-github-logo" aria-hidden="true"></i> GitHub</a>
+            <a class="btn btn-ghost" href="https://velog.io/@june21dev/posts" rel="noopener"><i class="ph ph-article" aria-hidden="true"></i> Velog</a>
+          </div>
         </div>
       </div>
-    </section>
-
-    <!-- 소개: 일하는 방식 -->
-    <section class="section container" id="about" aria-labelledby="about-title">
-      <h2 class="section-title reveal" id="about-title">일하는 방식</h2>
-      <p class="section-lead reveal">클라우드 인프라 구축부터 운영과 자동화까지 맡는 클라우드 아키텍트로 성장하는 것이 목표입니다.</p>
-      <div class="traits">
-        <div class="trait reveal">
-          <h3><i class="ph ph-magnifying-glass" aria-hidden="true"></i> 원인을 끝까지 확인합니다</h3>
-          <p>예상하지 못한 장애가 생기면 계층을 나눠 원인을 찾습니다. 문서로만 알던 내용은 제약이 있는 환경에서 직접 구축하며 확인했습니다.</p>
-        </div>
-        <div class="trait reveal">
-          <h3><i class="ph ph-lightning" aria-hidden="true"></i> 반복 작업을 자동화합니다</h3>
-          <p>수동 프로비저닝은 코드로, 빌드부터 배포까지는 파이프라인으로 옮겼습니다. 장애는 사람이 찾기 전에 알림이 먼저 알려주도록 바꿨습니다.</p>
-        </div>
-        <div class="trait reveal">
-          <h3><i class="ph ph-notebook" aria-hidden="true"></i> 과정을 기록합니다</h3>
-          <p>구축 과정과 장애 대응을 팀 문서로 남겨 다음 사람이 같은 문제에서 막히지 않게 합니다. 학습 내용은 블로그에 정리해 공개합니다.</p>
+      <div class="hero-about" id="about">
+        <h2>일하는 방식</h2>
+        <div class="traits">
+          <div class="trait">
+            <h3><i class="ph ph-magnifying-glass" aria-hidden="true"></i> 원인을 끝까지 확인합니다</h3>
+            <p>예상하지 못한 장애가 생기면 계층을 나눠 원인을 찾습니다.</p>
+          </div>
+          <div class="trait">
+            <h3><i class="ph ph-lightning" aria-hidden="true"></i> 반복 작업을 자동화합니다</h3>
+            <p>수동 프로비저닝은 코드로, 빌드부터 배포까지는 파이프라인으로 옮겼습니다.</p>
+          </div>
+          <div class="trait">
+            <h3><i class="ph ph-notebook" aria-hidden="true"></i> 과정을 기록합니다</h3>
+            <p>구축 과정과 장애 대응을 팀 문서로 남겨 다음 사람이 같은 문제에서 막히지 않게 합니다.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -134,7 +135,7 @@
           </div>
         </article>
 
-        <article class="project project-tinted reveal" data-project="project-telemetry">
+        <article class="project reveal" data-project="project-telemetry">
           <figure class="diagram">
             <img src="assets/images/telemetry-architecture.jpg" width="1440" height="720" loading="lazy" alt="텔레메트리 CQRS 아키텍처: 차량 이벤트가 Ingest API와 Kafka를 거쳐 MongoDB 쓰기 경로와 Redis 읽기 경로로 나뉘는 구성">
           </figure>
@@ -181,6 +182,34 @@
       </div>
     </section>
 
+    <!-- 이력 -->
+    <section class="section container" id="history" aria-labelledby="history-title">
+      <h2 class="section-title reveal" id="history-title">이력</h2>
+      <div class="history">
+        <div class="record record-award reveal">
+          <h3>수상</h3>
+          <ul>
+            <li><div><h4>부트캠프 우수 프로젝트상</h4><p>현대오토에버 SW스쿨 클라우드 트랙</p></div><time>2026.06</time></li>
+          </ul>
+        </div>
+        <div class="record reveal">
+          <h3>교육</h3>
+          <ul>
+            <li><div><h4>현대오토에버 SW스쿨</h4><p>클라우드 트랙 3기 수료</p></div><time>2025.12 - 2026.06</time></li>
+            <li><div><h4>상명대학교</h4><p>컴퓨터과학전공 졸업</p></div><time>2019.03 - 2026.02</time></li>
+          </ul>
+        </div>
+        <div class="record record-certs reveal">
+          <h3>자격과 어학</h3>
+          <ul>
+            <li><div><h4>정보처리기사</h4></div><time>2026.06</time></li>
+            <li><div><h4>리눅스마스터 2급</h4></div><time>2026.04</time></li>
+            <li><div><h4>토익스피킹 IM3</h4></div><time>2025.09</time></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- 기술 -->
     <section class="section container" id="skills" aria-labelledby="skills-title">
       <h2 class="section-title reveal" id="skills-title">다루는 기술</h2>
@@ -209,42 +238,6 @@
       </div>
     </section>
 
-    <!-- 이력 -->
-    <section class="section container" id="history" aria-labelledby="history-title">
-      <h2 class="section-title reveal" id="history-title">이력</h2>
-      <div class="history">
-        <ol class="timeline">
-          <li class="reveal">
-            <span class="timeline-date">2026.06</span>
-            <div>
-              <h3>부트캠프 우수 프로젝트상</h3>
-              <p>현대오토에버 SW스쿨 클라우드 트랙</p>
-            </div>
-          </li>
-          <li class="reveal">
-            <span class="timeline-date">2025.12 - 2026.06</span>
-            <div>
-              <h3>현대오토에버 SW스쿨 <span class="timeline-role">클라우드 트랙 3기 수료</span></h3>
-            </div>
-          </li>
-          <li class="reveal">
-            <span class="timeline-date">2019.03 - 2026.02</span>
-            <div>
-              <h3>상명대학교 <span class="timeline-role">컴퓨터과학전공 졸업</span></h3>
-            </div>
-          </li>
-        </ol>
-        <div class="certs reveal">
-          <h3>자격과 어학</h3>
-          <ul>
-            <li><span>정보처리기사</span><span class="cert-date">2026.06</span></li>
-            <li><span>리눅스마스터 2급</span><span class="cert-date">2026.04</span></li>
-            <li><span>토익스피킹 IM3</span><span class="cert-date">2025.09</span></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
     <section class="section container" id="architecture" aria-labelledby="arch-title">
       <h2 class="section-title" id="arch-title">포트폴리오 아키텍처</h2>
       <div class="arch-head">
@@ -265,6 +258,7 @@
       <div class="container contact-inner reveal">
         <div>
           <h2 id="contact-title">Contact Me</h2>
+          <p class="contact-goal">클라우드 인프라 구축부터 운영과 자동화까지 맡는 클라우드 아키텍트로 성장하는 것이 목표입니다.</p>
           <ul class="contact-links">
             <li><a href="https://github.com/June21621" rel="noopener"><i class="ph ph-github-logo" aria-hidden="true"></i> github.com/June21621</a></li>
             <li><a href="https://velog.io/@june21dev/posts" rel="noopener"><i class="ph ph-article" aria-hidden="true"></i> velog.io/@june21dev</a></li>
@@ -711,6 +705,13 @@
       </div>
     </dialog>
   </main>
+
+  <nav class="tabbar" aria-label="빠른 이동">
+    <a href="#top">소개</a>
+    <a href="#projects">프로젝트</a>
+    <a href="#history">이력</a>
+    <a href="#skills">기술</a>
+  </nav>
 
   <footer class="site-footer">
     <div class="container footer-inner">
