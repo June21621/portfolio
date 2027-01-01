@@ -1,4 +1,7 @@
+import base64
+import hashlib
 import os
+import re
 from html import escape
 from pathlib import Path
 
@@ -22,17 +25,41 @@ def render_index(version: str) -> str:
     return page.replace("data-deploy hidden></p>", f"data-deploy>배포 {short}</p>")
 
 
+def content_security_policy(page: str) -> str:
+    """브라우저에 주는 허용 목록(CSP). 우리 주소의 파일과 이 화면에 직접 쓴 코드만 실행한다.
+    Cloudflare 등이 중간에서 바깥 스크립트를 끼워도 실행되지 않는다. 직접 쓴 코드는 내용의 해시로 허용한다"""
+
+    def allow(tag: str) -> str:
+        blocks = re.findall(rf"<{tag}>(.*?)</{tag}>", page, flags=re.S)
+        hashes = [base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() for b in blocks]
+        return " ".join(["'self'", *(f"'sha256-{h}'" for h in hashes)])
+
+    return "; ".join(
+        [
+            "default-src 'none'",  # 아래에 없는 종류(바깥으로 보내는 통신 등)는 모두 막는다
+            f"script-src {allow('script')}",
+            f"style-src {allow('style')}",
+            "img-src 'self'",
+            "font-src 'self'",
+            "base-uri 'none'",
+            "form-action 'none'",
+            "frame-ancestors 'none'",  # 다른 사이트가 이 화면을 프레임에 넣지 못하게
+        ]
+    )
+
+
 def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="portfolio", docs_url=None, redoc_url=None, openapi_url=None)
     app.middleware("http")(metrics.record)
     app.add_api_route(metrics.METRICS_PATH, metrics.metrics_endpoint, methods=["GET"])
 
     page = render_index(settings.version)
+    page_headers = {"Content-Security-Policy": content_security_policy(page)}
     app.mount(metrics.ASSETS_PATH, StaticFiles(directory=SITE / "assets"))
 
     @app.get("/", response_class=HTMLResponse)
-    def index() -> str:
-        return page
+    def index() -> HTMLResponse:
+        return HTMLResponse(page, headers=page_headers)
 
     build_info = {
         "version": settings.version,
