@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import os
 import re
 
@@ -50,6 +52,39 @@ def test_page_loads_nothing_from_other_sites():
         if file.suffix in {".css", ".js"}:
             code = re.sub(r"/\*.*?\*/", "", file.read_text(encoding="utf-8"), flags=re.S)
             assert not re.search(r"(?:https?:)?//[a-z0-9-]+\.[a-z]", code), file
+
+
+def csp(client: TestClient) -> dict[str, list[str]]:
+    """화면과 함께 보내는 허용 목록을 {종류: [허용한 곳]}으로"""
+    header = client.get("/").headers["content-security-policy"]
+    return {name: sources for name, *sources in (part.split() for part in header.split(";"))}
+
+
+def test_browser_runs_only_our_scripts():
+    """중간에서 끼운 스크립트(Cloudflare 통계 등)를 브라우저가 실행하지 않게 한다 (2026-12-31 공개 후 발견)"""
+    policy = csp(make_client())
+    for kind in ("script-src", "style-src"):
+        others = [s for s in policy[kind] if s != "'self'" and not s.startswith("'sha256-")]
+        assert others == [], kind
+    # 적지 않은 종류(바깥으로 보내는 통신, 프레임 등)는 모두 막는다
+    assert policy["default-src"] == ["'none'"]
+    assert "connect-src" not in policy
+
+
+@pytest.mark.parametrize("version", ["dev", "abc1234def5678"])
+def test_inline_code_is_allowed_by_its_hash(version):
+    """HTML 안에 직접 쓴 스크립트·스타일은 내용의 해시로 허용한다. 내용이 바뀌면 해시도 따라가야 화면이 깨지지 않는다"""
+    client = make_client(version=version)
+    html, policy = client.get("/").text, csp(client)
+    for tag, kind in (("script", "script-src"), ("style", "style-src")):
+        blocks = re.findall(rf"<{tag}>(.*?)</{tag}>", html, flags=re.S)
+        want = {f"'sha256-{base64.b64encode(hashlib.sha256(b.encode()).digest()).decode()}'" for b in blocks}
+        assert blocks and want == set(policy[kind]) - {"'self'"}, tag
+
+
+def test_page_has_no_code_the_policy_would_block():
+    html = make_client().get("/").text
+    assert re.findall(r'<[^>]+\s(?:style|on[a-z]+)="', html) == []
 
 
 def test_files_named_in_css_exist():
